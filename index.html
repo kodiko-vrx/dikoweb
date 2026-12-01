@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buat Kamu 💕</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+  body{background:#ffe6ef;color:#ff4d7e;text-align:center;overflow:hidden}
+  .page{width:100vw;height:100vh;display:none;flex-direction:column;justify-content:center;align-items:center;padding:20px;overflow-y:auto}
+  .page.active{display:flex}
+  .btn{background:#ff4d7e;color:white;border:none;padding:15px 30px;border-radius:50px;font-size:17px;font-weight:bold;cursor:pointer;box-shadow:0 10px 25px rgba(255,77,126,.4);animation:pulse 1.2s infinite;margin:8px}
+  @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.07)}100%{transform:scale(1)}}
+  .btn2{background:white;color:#ff4d7e;border:2px solid #ff4d7e;padding:10px 20px;border-radius:50px;font-weight:bold;cursor:pointer;margin:6px}
+  .btn-green{background:#25D366;color:white;border:none;padding:15px 28px;border-radius:50px;font-size:17px;font-weight:bold;cursor:pointer;margin:8px}
+  .card{background:white;padding:22px;border-radius:25px;box-shadow:0 15px 35px rgba(0,0,0,.1);max-width:380px;width:100%}
+  input,textarea,select{width:100%;padding:13px;border:2px solid #ffd1de;border-radius:15px;outline:none;font-size:15px;margin:8px 0;color:#333}
+  .gallery-wrap{position:relative;width:100%;max-width:380px}
+  .gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;border-radius:25px;box-shadow:0 15px 35px rgba(0,0,0,.15)}
+  .gallery::-webkit-scrollbar{display:none}
+  .slide{min-width:100%;scroll-snap-align:center;position:relative}
+  .slide img{width:100%;height:480px;object-fit:cover;display:block}
+  .caption{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.75));color:white;padding:45px 18px 18px;text-align:left}
+  .nav{position:absolute;top:50%;transform:translateY(-50%);background:white;border:none;width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer;z-index:2}
+  .prev{left:-10px}.next{right:-10px}
+  .dots{display:flex;gap:8px;justify-content:center;margin:12px 0}
+  .dot{width:9px;height:9px;border-radius:50%;background:#ffc2d4}
+  .dot.active{background:#ff4d7e;width:24px;border-radius:20px}
+  .kata-card{background:white;padding:20px;border-radius:22px;margin:10px 0;text-align:left;box-shadow:0 8px 20px rgba(0,0,0,.06);border-left:5px solid #ff4d7e}
+  .kata-card b{font-size:16px}.kata-card p{font-size:14px;color:#666;margin-top:5px;line-height:1.5}
+  .quiz-opt{display:block;width:100%;background:#fff0f5;border:2px solid #ffd1de;padding:13px;border-radius:15px;margin:8px 0;cursor:pointer;font-size:15px}
+  .progress{width:100%;max-width:380px;height:8px;background:#ffd1de;border-radius:20px;overflow:hidden;margin:10px 0}
+  .progress div{height:100%;background:#ff4d7e;transition:.4s}
+
+  /* ===== JANTUNG BERDETAK ===== */
+  .jantung-wrap{position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+  .jantung{font-size:110px;line-height:1;animation:detak 1s infinite;filter:drop-shadow(0 0 20px rgba(255,0,80,.5));user-select:none}
+  @keyframes detak{
+    0%,100%{transform:scale(1)}
+    15%{transform:scale(1.25)}
+    25%{transform:scale(1.05)}
+    35%{transform:scale(1.3)}
+    50%{transform:scale(1)}
+  }
+  .jantung-kecil{font-size:70px;animation:detak 1s infinite}
+  .ekg-box{width:100%;max-width:360px;height:70px;background:#fff;border-radius:15px;overflow:hidden;margin:10px 0;box-shadow:0 8px 20px rgba(0,0,0,.08);position:relative}
+  .ekg-line{position:absolute;top:0;left:0;width:200%;height:100%}
+  .ekg-line svg{width:100%;height:100%}
+  .ekg-anim{animation:ekgJalan 2s linear infinite}
+  @keyframes ekgJalan{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+  .teks-detak{font-size:14px;color:#ff4d7e;font-weight:bold;margin-top:4px;animation:kedip 1s infinite}
+  @keyframes kedip{0%,100%{opacity:1}50%{opacity:.4}}
+  .bpm{font-size:12px;color:#999}
+
+  #loveCanvas{position:fixed;inset:0;pointer-events:none;z-index:999}
+  .heart-float{position:fixed;pointer-events:none;z-index:998;animation:floatUp linear forwards}
+  @keyframes floatUp{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-100vh) scale(1.5);opacity:0}}
+  .big-love{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:90px;z-index:1000;pointer-events:none;animation:boom .8s ease forwards}
+  @keyframes boom{0%{transform:translate(-50%,-50%) scale(0)}50%{transform:translate(-50%,-50%) scale(1.4)}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+</style>
+</head>
+<body>
+<canvas id="loveCanvas"></canvas>
+
+<!-- 1. AWAL + JANTUNG -->
+<div id="page1" class="page active">
+  <div class="jantung-wrap" onclick="pencetJantung(event)">
+    <div class="jantung" id="jantungUtama">❤️</div>
+    <div class="teks-detak">💓 DUG... DUG... DUG... 💓</div>
+    <div class="bpm">Jantung aku berdetak 120 BPM kalo inget kamu 🥺</div>
+  </div>
+
+  <!-- GARIS EKG -->
+  <div class="ekg-box">
+    <div class="ekg-line ekg-anim">
+      <svg viewBox="0 0 400 70" preserveAspectRatio="none">
+        <polyline points="0,35 50,35 70,35 80,10 95,60 110,35 140,35 150,35 160,20 175,50 190,35 220,35 240,35 250,5 265,65 280,35 320,35 340,35 400,35" fill="none" stroke="#ff2e63" stroke-width="3"/>
+        <polyline points="200,35 250,35 270,35 280,10 295,60 310,35 340,35 350,35 360,20 375,50 390,35 420,35 440,35 450,5 465,65 480,35 520,35 540,35 600,35" fill="none" stroke="#ff2e63" stroke-width="3"/>
+      </svg>
+    </div>
+  </div>
+
+  <h1 style="font-size:38px">Hai Dikoo💕</h1>
+  <p style="color:#888;margin:8px 0 12px">Pencet jantungnya dulu, terus pencet ini 👇</p>
+  <button class="btn" onclick="ledakanBesar(event); keHalaman(2)">✨ Pencet Ini ✨</button>
+  <p style="font-size:12px;margin-top:10px">Coba pencet jantungnya, nanti dia kaget 🥺💓</p>
+</div>
+
+<!-- 2. GALERI -->
+<div id="page2" class="page">
+  <h2>Kenangan Kita 📸</h2>
+  <p style="font-size:13px;color:#999;margin:5px 0 12px">Geser fotonya yaa ➡️</p>
+  <div class="gallery-wrap">
+    <button class="nav prev" onclick="geser(-1)">‹</button>
+    <div class="gallery" id="gallery"></div>
+    <button class="nav next" onclick="geser(1)">›</button>
+  </div>
+  <div class="dots" id="dots"></div>
+  <button class="btn" onclick="ledakanBesar(event); keHalaman(3)">Lanjut ➡️ Kata-Kata 💌</button>
+  <button class="btn2" onclick="keHalaman(1)">⬅ Balik ke Jantung</button>
+</div>
+
+<!-- 3. KATA-KATA + JANTUNG KECIL -->
+<div id="page3" class="page">
+  <div class="jantung-kecil" onclick="pencetJantung(event)">💓</div>
+  <h2>Baca Ini Ya Sayang 🥺</h2>
+  <div class="progress"><div style="width:60%"></div></div>
+  <div class="card" style="text-align:left">
+    <div class="kata-card"><b>💓 Jantung Aku</b><p>Setiap jantung aku berdetak, yang aku inget cuma kamu. DUG DUG nya itu nama kamu semua.</p></div>
+    <div class="kata-card"><b>💕 Untuk Kamu</b><p>Makasih udah mau nemenin aku sampe sekarang. Aku bersyukur banget bisa kenal kamu.</p></div>
+    <div class="kata-card"><b>💍 Buat Masa Depan</b><p>Aku gak tau masa depan kita gimana, tapi aku harap di masa depan itu ada kamu. Selalu.</p></div>
+  </div>
+  <div>
+    <button class="btn2" onclick="keHalaman(2)">⬅ Foto</button>
+    <button class="btn" onclick="ledakanBesar(event); keHalaman(4)">Lanjut Ke Tesnya 😏➡️</button>
+  </div>
+</div>
+
+<!-- 4. TES -->
+<div id="page4" class="page">
+  <div class="jantung-kecil">❤️</div>
+  <h2>Tes Dulu Sayang 😏💕</h2>
+  <div class="progress"><div id="progQuiz" style="width:33%"></div></div>
+  <div class="card">
+    <h3 id="soalJudul">Kamu sayang aku gak?</h3>
+    <div id="soalOpsi"></div>
+    <p id="soalKe" style="font-size:12px;color:#aaa;margin-top:10px">Soal 1 dari 3</p>
+  </div>
+  <button class="btn2" onclick="keHalaman(3)">⬅ Balik</button>
+</div>
+
+<!-- 5. PESAN KE WA -->
+<div id="page5" class="page">
+  <div class="jantung" style="font-size:70px" onclick="pencetJantung(event)">❤️</div>
+  <h2>Yeaayy Lulus! 🥰</h2>
+  <p style="color:#666;font-size:14px;margin:8px 0">Jantung aku seneng banget denger jawaban kamu 💓<br>Sekarang giliran kamu ngomong 🥺👇</p>
+  <div class="card">
+    <b style="text-align:left;display:block">💌 Pesan Kamu Buat Aku :</b>
+    <input id="namaDia" placeholder="Nama kamu...">
+    <select id="perasaan"><option>Aku sayang banget sama kamu 💕</option><option>Aku kangen kamu 🥺</option><option>Aku mau sama kamu terus 💍</option><option>Aku mau peluk kamu sekarang 🤗</option></select>
+    <textarea id="pesanDia" rows="4" placeholder="Tulis pesan kamu buat aku disini sayang..."></textarea>
+    <input id="janjiDia" placeholder="Janji kamu buat aku apa?">
+    <button class="btn-green" onclick="kirimWA()">💚 Kirim Ke WA Aku 💚</button>
+    <p style="font-size:12px;color:#aaa">Nanti otomatis kebuka WhatsApp 💚</p>
+  </div>
+  <button class="btn" onclick="ledakanBesar(event)">💥 Ledakin Love Lagi</button>
+</div>
+
+<script>
+  const NOMOR_WA_KU = "6281234567890"; // GANTI NOMOR WA KAMU, 0 jadi 62
+  let data = [
+    { foto: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=800", pesan: "Foto pertama kita 🥺", sub: "Dari pertama ketemu, aku udah tau kamu spesial." },
+    { foto: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=800", pesan: "Kamu bikin hariku lebih indah ✨", sub: "Makasih udah selalu ada buat aku ya sayang." },
+    { foto: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=800", pesan: "Jangan pergi-pergi yaa 💕", sub: "Aku mau sama kamu terus, sampe tua nanti." }
+  ];
+  const gallery=document.getElementById('gallery'), dotsBox=document.getElementById('dots');
+  function render(){ gallery.innerHTML=''; dotsBox.innerHTML=''; data.forEach((d,i)=>{ gallery.innerHTML+=`<div class="slide" onclick="ledakanKecil(event)"><img src="${d.foto}"><div class="caption"><b>${d.pesan}</b><span>${d.sub}</span></div></div>`; dotsBox.innerHTML+=`<div class="dot ${i===0?'active':''}"></div>`; }); }
+  function geser(n){ gallery.scrollBy({left:n*gallery.clientWidth,behavior:'smooth'}); }
+  function keHalaman(n){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById('page'+n).classList.add('active'); window.scrollTo(0,0); }
+  const soal=[{q:"Kamu sayang aku gak? 🥺",opsi:["Sayang banget 💕","Sayanggg poll","Banget banget banget","Iya sayang, pake banget"]},{q:"Kapan terakhir kamu mikirin aku?",opsi:["Baru aja 😭","Dari tadi","Dari kemarin sampe sekarang","Tiap detik 🥺"]},{q:"Kamu mau temenin aku sampe kapan?",opsi:["Sampe tua 👴👵","Sampe kapanpun","Selamanya 💍","Sampe Tuhan yang misahin"]}];
+  let indexSoal=0, jawaban=[];
+  function tampilSoal(){ document.getElementById('soalJudul').innerText=soal[indexSoal].q; document.getElementById('soalKe').innerText=`Soal ${indexSoal+1} dari ${soal.length}`; document.getElementById('progQuiz').style.width=((indexSoal+1)/soal.length*100)+'%'; document.getElementById('soalOpsi').innerHTML=soal[indexSoal].opsi.map(o=>`<button class="quiz-opt" onclick="jawab('${o}')">${o}</button>`).join(''); }
+  function jawab(j){ jawaban.push(j); ledakanKecil({clientX:innerWidth/2,clientY:innerHeight/2}); indexSoal++; if(indexSoal<soal.length) tampilSoal(); else { ledakanBesar({clientX:innerWidth/2,clientY:innerHeight/2}); keHalaman(5); } }
+  tampilSoal();
+  function kirimWA(){ let nama=document.getElementById('namaDia').value||"Sayang"; let perasaan=document.getElementById('perasaan').value; let pesan=document.getElementById('pesanDia').value||"Aku sayang banget sama kamu 💕"; let janji=document.getElementById('janjiDia').value||"-"; let teks=`Hai sayang 💕%0A%0AAku ${nama} udah liat web kamu 🥺%0A%0AJawaban tes:%0A${jawaban.map((j,i)=>`${i+1}. ${j}`).join('%0A')}%0A%0APerasaan: ${perasaan}%0A%0APesan: ${pesan}%0A%0AJanji: ${janji}%0A%0A— dari web buat kamu 💌`; window.open(`https://wa.me/${NOMOR_WA_KU}?text=${teks}`,'_blank'); }
+
+  // ===== JANTUNG DIPENCET =====
+  let detakCepat=false;
+  function pencetJantung(e){
+    ledakanKecil(e);
+    let j=document.getElementById('jantungUtama');
+    if(j){ j.style.animation='none'; void j.offsetWidth; j.style.animation='detak 0.35s infinite'; j.innerHTML='💖'; setTimeout(()=>{ j.style.animation='detak 1s infinite'; j.innerHTML='❤️'; },1500); }
+    // Teks berubah sebentar
+    let teks=document.querySelector('.teks-detak'); if(teks){ teks.innerText='💓 DUG DUG DUG CEPET BANGET!! KAMU PENCET AKU 🥺💓'; setTimeout(()=>teks.innerText='💓 DUG... DUG... DUG... 💓',1800); }
+    if(navigator.vibrate) navigator.vibrate([80,50,80]);
+  }
+
+  // ===== LEDAKAN LOVE =====
+  const canvas=document.getElementById('loveCanvas'), ctx=canvas.getContext('2d'); let particles=[];
+  function resize(){ canvas.width=innerWidth; canvas.height=innerHeight; } resize(); window.addEventListener('resize',resize);
+  const loves=['💕','💖','💗','💓','❤️','💘','💞','💝','🥰','😍'];
+  function buatPartikel(x,y,j){ for(let i=0;i<j;i++){ let a=Math.random()*Math.PI*2, s=Math.random()*10+3; particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-4,size:Math.random()*28+18,emoji:loves[Math.floor(Math.random()*loves.length)],life:1,rot:Math.random()*360,vr:(Math.random()-.5)*10}); } }
+  function animasi(){ ctx.clearRect(0,0,canvas.width,canvas.height); particles=particles.filter(p=>p.life>0); particles.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=0.25; p.vx*=0.98; p.life-=0.012; p.rot+=p.vr; ctx.save(); ctx.globalAlpha=p.life; ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180); ctx.font=`${p.size}px serif`; ctx.fillText(p.emoji,0,0); ctx.restore(); }); requestAnimationFrame(animasi); } animasi();
+  function ledakanBesar(e){ let x=e?e.clientX:innerWidth/2, y=e?e.clientY:innerHeight/2; buatPartikel(x,y,70); let big=document.createElement('div'); big.className='big-love'; big.innerHTML='💖'; document.body.appendChild(big); setTimeout(()=>big.remove(),800); for(let i=0;i<12;i++) setTimeout(()=>buatLoveNaik(),i*80); }
+  function ledakanKecil(e){ buatPartikel(e.clientX,e.clientY,28); }
+  function buatLoveNaik(){ let el=document.createElement('div'); el.className='heart-float'; el.innerHTML=loves[Math.floor(Math.random()*loves.length)]; el.style.left=(Math.random()*90+5)+'vw'; el.style.top='100vh'; el.style.fontSize=(Math.random()*20+24)+'px'; el.style.animationDuration=(Math.random()*1.5+2)+'s'; document.body.appendChild(el); setTimeout(()=>el.remove(),3500); }
+  render();
+</script>
+</body>
+</html>
